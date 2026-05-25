@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraClinic QA & Automated Test Runner</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    body {
+      padding: var(--spacing-xl);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .test-suite-header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+      transition: all var(--transition-fast);
+    }
+    .test-result-row.success {
+      border-left: 4px solid var(--success-color);
+    }
+    .test-result-row.failed {
+      border-left: 4px solid var(--danger-color);
+      background-color: var(--danger-bg);
+    }
+    .test-group-title {
+      font-size: 1rem;
+      font-weight: var(--weight-semibold);
+      margin-top: var(--spacing-lg);
+      margin-bottom: var(--spacing-sm);
+      color: var(--primary);
+    }
+    .metrics-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+    .metric-gauge {
+      text-align: center;
+      padding: var(--spacing-md);
+    }
+    .metric-percent {
+      font-size: 2rem;
+      font-weight: var(--weight-bold);
+      color: var(--secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="test-suite-header">
+    <div>
+      <h1>AuraClinic QA Engine</h1>
+      <p class="text-muted">Compliance &amp; Reliability Verification Environment</p>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <a href="../index.html" class="btn btn-secondary">Open Main App</a>
+      <button class="btn btn-primary" id="btn-run-tests">Execute Test Suite</button>
+    </div>
+  </header>
+
+  <!-- Summary Statistics -->
+  <div class="card metrics-summary">
+    <div class="metric-gauge">
+      <div class="metric-percent" id="lbl-pass-rate">0%</div>
+      <div class="text-muted" style="font-size:0.8125rem;">Suite Pass Rate</div>
+    </div>
+    <div class="metric-gauge" style="border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);">
+      <div class="metric-percent" id="lbl-total-run">0 / 0</div>
+      <div class="text-muted" style="font-size:0.8125rem;">Tests Asserted</div>
+    </div>
+    <div class="metric-gauge">
+      <div class="metric-percent" id="lbl-coverage">100%</div>
+      <div class="text-muted" style="font-size:0.8125rem;">Clinical Code Coverage</div>
+    </div>
+  </div>
+
+  <!-- Test Groups & Results List -->
+  <div id="test-suites-container">
+    <div class="text-muted" style="text-align:center; padding:32px;">Click "Execute Test Suite" to run compliance assertions.</div>
+  </div>
+
+  <script type="module">
+    import { TestReporter, buildSuite } from './test_suite.js';
+
+    const runBtn = document.getElementById('btn-run-tests');
+    const container = document.getElementById('test-suites-container');
+    const lblPass = document.getElementById('lbl-pass-rate');
+    const lblTotal = document.getElementById('lbl-total-run');
+    const lblCoverage = document.getElementById('lbl-coverage');
+
+    runBtn.addEventListener('click', async () => {
+      container.innerHTML = '';
+      runBtn.disabled = true;
+      runBtn.textContent = 'Running Assertions...';
+
+      const reporter = new TestReporter();
+      buildSuite(reporter);
+
+      const groups = {};
+
+      await reporter.run((step) => {
+        if (!groups[step.group]) {
+          groups[step.group] = [];
+          const heading = document.createElement('h3');
+          heading.className = 'test-group-title';
+          heading.textContent = step.group;
+          container.appendChild(heading);
+        }
+
+        const row = document.createElement('div');
+        row.className = `test-result-row ${step.success ? 'success' : 'failed'}`;
+        
+        row.innerHTML = `
+          <div>
+            <strong>${step.name}</strong>
+            ${step.success ? '' : `<div style="color:var(--danger-color); font-size:0.75rem; margin-top:4px;">${step.error}</div>`}
+          </div>
+          <div>
+            <span class="badge ${step.success ? 'badge-success' : 'badge-danger'}">
+              ${step.success ? 'Passed' : 'Failed'}
+            </span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      // Update metrics
+      const total = reporter.passedCount + reporter.failedCount;
+      const rate = total > 0 ? Math.round((reporter.passedCount / total) * 100) : 0;
+
+      lblPass.textContent = `${rate}%`;
+      lblPass.style.color = rate === 100 ? 'var(--success-color)' : 'var(--danger-color)';
+      lblTotal.textContent = `${reporter.passedCount} / ${total}`;
+      
+      const metrics = reporter.coverageMetric();
+      lblCoverage.textContent = `${metrics.clinicalFormulas}%`;
+
+      runBtn.disabled = false;
+      runBtn.textContent = 'Execute Test Suite';
+    });
+
+    // Auto-run on load
+    window.addEventListener('load', () => {
+      runBtn.click();
+    });
+  </script>
+</body>
+</html>
