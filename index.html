@@ -50,6 +50,12 @@
             Prescriptions
           </a>
         </li>
+        <li class="nav-item" id="nav-practitioners">
+          <a href="#" data-view="practitioners">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Practitioners
+          </a>
+        </li>
       </nav>
       
       <div class="sidebar-footer">
@@ -219,8 +225,7 @@
               <div class="form-group">
                 <label for="appt-doctor">Select Practitioner</label>
                 <select id="appt-doctor" class="form-control" required>
-                  <option value="doc-1">Dr. Evelyn Carter (GP)</option>
-                  <option value="doc-2">Dr. Marcus Vance (Cardiologist)</option>
+                  <!-- Populated dynamically from Database.getDoctors() -->
                 </select>
               </div>
               <div class="form-group">
@@ -580,6 +585,62 @@
           </div>
         </div>
       </section>
+      
+      <!-- 6. PRACTITIONERS VIEW -->
+      <section id="panel-practitioners" class="view-panel">
+        <div class="dashboard-grid" style="grid-template-columns: 1fr 2fr;">
+          <!-- Add Doctor Form -->
+          <div class="card">
+            <h3>Add Practitioner</h3>
+            <form id="form-add-doctor" style="margin-top:var(--spacing-md);">
+              <div class="form-group">
+                <label for="doc-name">Full Name</label>
+                <input type="text" id="doc-name" class="form-control" placeholder="e.g. Dr. Ana López" required>
+              </div>
+              <div class="form-group">
+                <label for="doc-specialty">Specialty</label>
+                <input type="text" id="doc-specialty" class="form-control" placeholder="e.g. Pediatrics, Cardiology, GP" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="doc-phone">Phone</label>
+                  <input type="tel" id="doc-phone" class="form-control" placeholder="e.g. 555-0100">
+                </div>
+                <div class="form-group">
+                  <label for="doc-email">Email</label>
+                  <input type="email" id="doc-email" class="form-control" placeholder="e.g. ana@clinic.com">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Register Practitioner</button>
+            </form>
+          </div>
+
+          <!-- Doctors Roster -->
+          <div class="card">
+            <div class="section-header">
+              <h3>Active Clinical Roster</h3>
+              <span class="badge badge-info" id="doc-count-badge">0 practitioners</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table" id="table-doctors-roster">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Specialty</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
   </div>
@@ -600,8 +661,7 @@
           <div class="form-group">
             <label for="m-appt-doctor">Select Practitioner</label>
             <select id="m-appt-doctor" class="form-control" required>
-              <option value="doc-1">Dr. Evelyn Carter (GP)</option>
-              <option value="doc-2">Dr. Marcus Vance (Cardiologist)</option>
+              <!-- Populated dynamically from Database.getDoctors() -->
             </select>
           </div>
           <div class="form-row">
@@ -718,14 +778,55 @@
             <input type="text" id="set-clinic-contact" class="form-control" value="Tel: (555) 0199 | Fax: (555) 0198" required>
           </div>
 
-          <h4 style="margin-top: 24px; margin-bottom: 8px; color: var(--secondary);">☁️ Multi-Device Cloud Sync</h4>
-          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
-            Enter a unique clinic sync code to backup your database to the cloud and load it on any other browser or device.
-          </p>
+          <h4 style="margin-top: 24px; margin-bottom: 8px; color: var(--secondary);">☁️ Cloud Sync System</h4>
+          
           <div class="form-group">
-            <label for="set-sync-code">Clinic Sync Passcode</label>
-            <input type="text" id="set-sync-code" class="form-control" placeholder="e.g. clinic-auraclinic-secret-123">
+            <label for="set-sync-provider">Sync Service Provider</label>
+            <select id="set-sync-provider" class="form-control">
+              <option value="demo" selected>Demo Cloud (npoint.io)</option>
+              <option value="firebase">Enterprise Cloud (Firebase Firestore)</option>
+            </select>
           </div>
+
+          <!-- DEMO SYNC OPTIONS -->
+          <div id="sync-demo-fields">
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
+              Fast demo synchronization. Generate a code to sync instantly across browsers.
+            </p>
+            <div class="form-group">
+              <label for="set-sync-code">Clinic Sync Bin ID</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="set-sync-code" class="form-control" placeholder="e.g. 9a8b7c6d5e">
+                <button type="button" class="btn btn-secondary" id="btn-generate-sync-code" style="white-space:nowrap; padding: 0 12px;">Get Code</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FIREBASE SYNC OPTIONS -->
+          <div id="sync-firebase-fields" style="display:none;">
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
+              HIPAA-compliant hosting. Enter your Firebase project credentials to sync to your private secure database.
+            </p>
+            <div class="form-group">
+              <label for="set-fb-project-id">Firebase Project ID</label>
+              <input type="text" id="set-fb-project-id" class="form-control" placeholder="e.g. auraclinic-123">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-fb-api-key">API Key</label>
+                <input type="text" id="set-fb-api-key" class="form-control" placeholder="AIzaSy...">
+              </div>
+              <div class="form-group">
+                <label for="set-fb-app-id">App ID</label>
+                <input type="text" id="set-fb-app-id" class="form-control" placeholder="1:123:web:abc">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="set-fb-doc-key">Secure Clinic Passcode</label>
+              <input type="text" id="set-fb-doc-key" class="form-control" placeholder="e.g. clinic-vault-secret">
+            </div>
+          </div>
+
           <div class="form-row" style="margin-top: 12px;">
             <button type="button" class="btn btn-secondary" id="btn-cloud-restore" style="flex:1;">
               📥 Restore from Cloud

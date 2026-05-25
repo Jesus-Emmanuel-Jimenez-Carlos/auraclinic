@@ -140,6 +140,10 @@ const SEED_DATA = {
       notes: 'Take after meals. Monitor for gastric upset.'
     }
   ],
+  doctors: [
+    { id: 'doc-1', name: 'Dr. Evelyn Carter', specialty: 'General Practitioner (GP)', phone: '555-0199', email: 'ecarter@auraclinic.com' },
+    { id: 'doc-2', name: 'Dr. Marcus Vance', specialty: 'Cardiologist', phone: '555-0198', email: 'mvance@auraclinic.com' }
+  ],
   settings: {
     clinicName: 'AuraClinic',
     doctorName: 'Dr. Evelyn Carter',
@@ -276,6 +280,50 @@ export const Database = {
 
   getDrug(id) {
     return DRUG_CATALOG.find(d => d.id === id);
+  },
+
+  // Doctors / Practitioners
+  getDoctors() {
+    const data = this.getRaw();
+    // Migration: if an older database has no doctors array, return defaults
+    return data.doctors || SEED_DATA.doctors;
+  },
+
+  getDoctor(id) {
+    return this.getDoctors().find(d => d.id === id);
+  },
+
+  addDoctor(doctor) {
+    const data = this.getRaw();
+    if (!data.doctors) data.doctors = [...SEED_DATA.doctors];
+    doctor.id = 'doc-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+    data.doctors.push(doctor);
+    this.saveRaw(data);
+    return doctor;
+  },
+
+  updateDoctor(id, updatedFields) {
+    const data = this.getRaw();
+    if (!data.doctors) data.doctors = [...SEED_DATA.doctors];
+    const index = data.doctors.findIndex(d => d.id === id);
+    if (index !== -1) {
+      data.doctors[index] = { ...data.doctors[index], ...updatedFields };
+      this.saveRaw(data);
+      return data.doctors[index];
+    }
+    return null;
+  },
+
+  removeDoctor(id) {
+    const data = this.getRaw();
+    if (!data.doctors) return false;
+    const index = data.doctors.findIndex(d => d.id === id);
+    if (index !== -1) {
+      data.doctors.splice(index, 1);
+      this.saveRaw(data);
+      return true;
+    }
+    return false;
   },
 
   getSettings() {

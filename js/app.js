@@ -125,7 +125,16 @@ const elements = {
   setSyncCode: document.getElementById('set-sync-code'),
   btnCloudRestore: document.getElementById('btn-cloud-restore'),
   btnCloudBackup: document.getElementById('btn-cloud-backup'),
-  settingsSyncStatus: document.getElementById('settings-sync-status')
+  settingsSyncStatus: document.getElementById('settings-sync-status'),
+
+  // Practitioners View
+  formAddDoctor: document.getElementById('form-add-doctor'),
+  docName: document.getElementById('doc-name'),
+  docSpecialty: document.getElementById('doc-specialty'),
+  docPhone: document.getElementById('doc-phone'),
+  docEmail: document.getElementById('doc-email'),
+  docCountBadge: document.getElementById('doc-count-badge'),
+  tableDoctorsRoster: document.querySelector('#table-doctors-roster tbody')
 };
 
 // Global audit list
@@ -197,7 +206,8 @@ function updateViewHeader(viewName) {
     scheduler: { title: 'Smart Appointment Scheduler', desc: 'Secure practitioner appointment logs with instant conflict detection.' },
     ehr: { title: 'Electronic Health Records (EHR)', desc: 'Audit-ready medical histories, allergy lists, and clinical ledgers.' },
     billing: { title: 'Billing & Claims Center', desc: 'CPT billing code selectors, co-pay tracking, and invoice payments.' },
-    prescriptions: { title: 'Prescription & Dosage Center', desc: 'Allergy checking, pediatric weight calculators, and print RX distribution.' }
+    prescriptions: { title: 'Prescription & Dosage Center', desc: 'Allergy checking, pediatric weight calculators, and print RX distribution.' },
+    practitioners: { title: 'Practitioner Management', desc: 'Add, edit, and manage your clinic\'s medical professionals and specialists.' }
   };
   
   if (headers[viewName]) {
@@ -208,8 +218,9 @@ function updateViewHeader(viewName) {
 
 // Refresh Data Routers
 function refreshViewData(viewName) {
-  // Always update dropdowns because patients list might change
+  // Always update dropdowns because patients/doctors list might change
   populatePatientDropdowns();
+  populateDoctorDropdowns();
 
   switch(viewName) {
     case 'dashboard':
@@ -227,6 +238,9 @@ function refreshViewData(viewName) {
     case 'prescriptions':
       renderPrescriptions();
       break;
+    case 'practitioners':
+      renderPractitioners();
+      break;
   }
 }
 
@@ -239,6 +253,19 @@ function populatePatientDropdowns() {
     if (!drop) return;
     const currentVal = drop.value;
     drop.innerHTML = patients.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob})</option>`).join('');
+    if (currentVal) drop.value = currentVal;
+  });
+}
+
+// Populate Doctor Dropdowns dynamically from Database
+function populateDoctorDropdowns() {
+  const doctors = Database.getDoctors();
+  const dropdowns = [elements.apptDoctor, elements.mApptDoctor];
+  
+  dropdowns.forEach(drop => {
+    if (!drop) return;
+    const currentVal = drop.value;
+    drop.innerHTML = doctors.map(d => `<option value="${d.id}">${d.name} (${d.specialty})</option>`).join('');
     if (currentVal) drop.value = currentVal;
   });
 }
@@ -965,10 +992,72 @@ if (elements.btnCloudRestore) {
 }
 
 /* =========================================
+   PRACTITIONERS MANAGEMENT IMPLEMENTATION
+   ========================================= */
+function renderPractitioners() {
+  const doctors = Database.getDoctors();
+  
+  elements.docCountBadge.textContent = `${doctors.length} practitioner${doctors.length !== 1 ? 's' : ''}`;
+  
+  if (doctors.length === 0) {
+    elements.tableDoctorsRoster.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">No practitioners registered. Use the form to add your first doctor.</td></tr>`;
+  } else {
+    elements.tableDoctorsRoster.innerHTML = doctors.map(doc => `
+      <tr>
+        <td><strong>${doc.id}</strong></td>
+        <td>${doc.name}</td>
+        <td>${doc.specialty}</td>
+        <td>${doc.phone || '<span class="text-muted">—</span>'}</td>
+        <td>${doc.email || '<span class="text-muted">—</span>'}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm btn-remove-doc" data-id="${doc.id}" style="padding:4px 8px; font-size:0.75rem;">Remove</button>
+        </td>
+      </tr>
+    `).join('');
+    
+    // Wire up Remove buttons
+    document.querySelectorAll('.btn-remove-doc').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const doc = Database.getDoctor(id);
+        if (confirm(`Are you sure you want to remove ${doc ? doc.name : id} from the practice roster?`)) {
+          Database.removeDoctor(id);
+          auditLog(`Removed practitioner: ${doc ? doc.name : id}`);
+          showSecurityAlert('Practitioner removed from roster.');
+          renderPractitioners();
+          populateDoctorDropdowns();
+        }
+      });
+    });
+  }
+}
+
+// Add Doctor Form
+if (elements.formAddDoctor) {
+  elements.formAddDoctor.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const doctor = {
+      name: elements.docName.value,
+      specialty: elements.docSpecialty.value,
+      phone: elements.docPhone.value,
+      email: elements.docEmail.value
+    };
+    
+    const saved = Database.addDoctor(doctor);
+    auditLog(`Registered new practitioner: ${saved.name} (${saved.specialty})`);
+    showSecurityAlert(`Practitioner ${saved.name} added to roster.`);
+    elements.formAddDoctor.reset();
+    renderPractitioners();
+    populateDoctorDropdowns();
+  });
+}
+
+/* =========================================
    INITIALIZATION TRIGGER
    ========================================= */
 applySettings();
 populatePatientDropdowns();
+populateDoctorDropdowns();
 initBillingFormCPT();
 initPrescriptionForm();
 refreshViewData('dashboard');
