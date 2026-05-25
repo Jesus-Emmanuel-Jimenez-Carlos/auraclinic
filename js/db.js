@@ -139,7 +139,14 @@ const SEED_DATA = {
       calculatedDosage: '400mg',
       notes: 'Take after meals. Monitor for gastric upset.'
     }
-  ]
+  ],
+  settings: {
+    clinicName: 'AuraClinic',
+    doctorName: 'Dr. Evelyn Carter',
+    doctorRole: 'Medical Admin',
+    clinicAddress: '100 Medical Plaza, Suite 400',
+    clinicContact: 'Tel: (555) 0199 | Fax: (555) 0198'
+  }
 };
 
 // Simulation of cryptographic auditing
@@ -269,5 +276,51 @@ export const Database = {
 
   getDrug(id) {
     return DRUG_CATALOG.find(d => d.id === id);
+  },
+
+  getSettings() {
+    return this.getRaw().settings || SEED_DATA.settings;
+  },
+
+  saveSettings(settings) {
+    const data = this.getRaw();
+    data.settings = settings;
+    this.saveRaw(data);
+    return settings;
+  },
+
+  async backupToCloud(syncCode) {
+    if (!syncCode) throw new Error("Sync code is required");
+    const data = this.getRaw();
+    const payload = JSON.stringify(data);
+    const url = `https://kvdb.io/4y9pAghXJ8FexzR8qWp8fM/${syncCode}`;
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload
+    });
+    if (!response.ok) {
+      throw new Error(`Cloud storage write failed: ${response.statusText}`);
+    }
+    return true;
+  },
+
+  async restoreFromCloud(syncCode) {
+    if (!syncCode) throw new Error("Sync code is required");
+    const url = `https://kvdb.io/4y9pAghXJ8FexzR8qWp8fM/${syncCode}`;
+    const response = await fetch(url);
+    if (response.status === 404) {
+      throw new Error("No backups found in the cloud for this passcode. Please double check the code.");
+    }
+    if (!response.ok) {
+      throw new Error(`Cloud storage read failed: ${response.status}`);
+    }
+    const data = await response.json();
+    if (data && data.patients && data.appointments) {
+      this.saveRaw(data);
+      return data;
+    } else {
+      throw new Error("Data downloaded is corrupted or not a valid AuraClinic data file.");
+    }
   }
 };

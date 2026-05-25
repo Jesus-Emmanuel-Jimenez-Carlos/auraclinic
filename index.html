@@ -15,8 +15,8 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">A</div>
-        <span class="brand-name">AuraClinic</span>
+        <div class="brand-logo" id="brand-logo">A</div>
+        <span class="brand-name" id="brand-name">AuraClinic</span>
       </div>
       
       <nav class="nav-list">
@@ -53,11 +53,11 @@
       </nav>
       
       <div class="sidebar-footer">
-        <div class="user-profile">
-          <div class="avatar">EC</div>
+        <div class="user-profile" id="user-profile-btn" style="cursor: pointer;" title="Customize Profile & Cloud Sync">
+          <div class="avatar" id="avatar-initials">EC</div>
           <div class="user-info">
-            <span class="user-name">Dr. E. Carter</span>
-            <span class="user-role">Medical Admin</span>
+            <span class="user-name" id="profile-user-name">Dr. E. Carter</span>
+            <span class="user-role" id="profile-user-role">Medical Admin</span>
           </div>
         </div>
       </div>
@@ -543,9 +543,9 @@
               <div class="prescription-layout">
                 <div class="prescription-header">
                   <div class="clinic-rx-info">
-                    <strong style="font-size:1.25rem;">AURACLINIC PARTNERS</strong>
-                    <span style="font-size:0.75rem; color:#475569;">100 Medical Plaza, Suite 400</span>
-                    <span style="font-size:0.75rem; color:#475569;">Tel: (555) 0199 | Fax: (555) 0198</span>
+                    <strong style="font-size:1.25rem;" id="prx-clinic-name">AURACLINIC PARTNERS</strong>
+                    <span style="font-size:0.75rem; color:#475569;" id="prx-clinic-address">100 Medical Plaza, Suite 400</span>
+                    <span style="font-size:0.75rem; color:#475569;" id="prx-clinic-contact">Tel: (555) 0199 | Fax: (555) 0198</span>
                   </div>
                   <div>
                     <div class="rx-symbol">℞</div>
@@ -681,6 +681,63 @@
             <!-- Appended dynamically -->
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLINIC PROFILE & CLOUD SYNC MODAL -->
+  <div class="modal-overlay" id="modal-settings-popup">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Customize Clinic & Cloud Sync</h3>
+        <button class="btn-icon" id="btn-close-settings-modal" aria-label="Close Settings Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="settings-form">
+          <h4 style="margin-bottom: 8px; color: var(--primary);">⚕️ Practitioner & Practice Details</h4>
+          <div class="form-group">
+            <label for="set-clinic-name">Clinic Name</label>
+            <input type="text" id="set-clinic-name" class="form-control" value="AuraClinic" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-doc-name">Practitioner Name</label>
+              <input type="text" id="set-doc-name" class="form-control" value="Dr. Evelyn Carter" required>
+            </div>
+            <div class="form-group">
+              <label for="set-doc-role">Practitioner Role</label>
+              <input type="text" id="set-doc-role" class="form-control" value="Medical Admin" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="set-clinic-address">Clinic Address</label>
+            <input type="text" id="set-clinic-address" class="form-control" value="100 Medical Plaza, Suite 400" required>
+          </div>
+          <div class="form-group">
+            <label for="set-clinic-contact">Contact Details (Phone / Fax)</label>
+            <input type="text" id="set-clinic-contact" class="form-control" value="Tel: (555) 0199 | Fax: (555) 0198" required>
+          </div>
+
+          <h4 style="margin-top: 24px; margin-bottom: 8px; color: var(--secondary);">☁️ Multi-Device Cloud Sync</h4>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
+            Enter a unique clinic sync code to backup your database to the cloud and load it on any other browser or device.
+          </p>
+          <div class="form-group">
+            <label for="set-sync-code">Clinic Sync Passcode</label>
+            <input type="text" id="set-sync-code" class="form-control" placeholder="e.g. clinic-auraclinic-secret-123">
+          </div>
+          <div class="form-row" style="margin-top: 12px;">
+            <button type="button" class="btn btn-secondary" id="btn-cloud-restore" style="flex:1;">
+              📥 Restore from Cloud
+            </button>
+            <button type="button" class="btn btn-success" id="btn-cloud-backup" style="flex:1;">
+              📤 Backup to Cloud
+            </button>
+          </div>
+          <div id="settings-sync-status" class="alert alert-warning" style="display:none; margin-top:12px; font-size: 0.75rem; padding: 6px 10px;"></div>
+          
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:24px;">Save Settings</button>
+        </form>
       </div>
     </div>
   </div>

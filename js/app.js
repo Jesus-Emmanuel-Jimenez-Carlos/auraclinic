@@ -43,6 +43,8 @@ const elements = {
   btnCloseModal: document.getElementById('btn-close-modal'),
   modalFormBook: document.getElementById('modal-form-book'),
   mApptPatient: document.getElementById('m-appt-patient'),
+  mApptDoctor: document.getElementById('m-appt-doctor'),
+  mApptDuration: document.getElementById('m-appt-duration'),
   modalConflictWarning: document.getElementById('modal-conflict-warning'),
   
   // EHR View
@@ -108,7 +110,22 @@ const elements = {
   prxDrugTitle: document.getElementById('prx-drug-title'),
   prxDosageDesc: document.getElementById('prx-dosage-desc'),
   prxDurationDesc: document.getElementById('prx-duration-desc'),
-  prxInstructions: document.getElementById('prx-instructions')
+  prxInstructions: document.getElementById('prx-instructions'),
+
+  // Settings & Sync Modal Elements
+  userProfileBtn: document.getElementById('user-profile-btn'),
+  modalSettingsPopup: document.getElementById('modal-settings-popup'),
+  btnCloseSettingsModal: document.getElementById('btn-close-settings-modal'),
+  settingsForm: document.getElementById('settings-form'),
+  setClinicName: document.getElementById('set-clinic-name'),
+  setDocName: document.getElementById('set-doc-name'),
+  setDocRole: document.getElementById('set-doc-role'),
+  setClinicAddress: document.getElementById('set-clinic-address'),
+  setClinicContact: document.getElementById('set-clinic-contact'),
+  setSyncCode: document.getElementById('set-sync-code'),
+  btnCloudRestore: document.getElementById('btn-cloud-restore'),
+  btnCloudBackup: document.getElementById('btn-cloud-backup'),
+  settingsSyncStatus: document.getElementById('settings-sync-status')
 };
 
 // Global audit list
@@ -792,8 +809,165 @@ elements.themeToggleBtn.addEventListener('click', () => {
 });
 
 /* =========================================
+   CLINIC PROFILE SETTINGS & CLOUD SYNC IMPLEMENTATION
+   ========================================= */
+function applySettings() {
+  const settings = Database.getSettings();
+  
+  const profileName = document.getElementById('profile-user-name');
+  const profileRole = document.getElementById('profile-user-role');
+  const avatarInitials = document.getElementById('avatar-initials');
+  const brandName = document.getElementById('brand-name');
+  const brandLogo = document.getElementById('brand-logo');
+  
+  const prxClinicName = document.getElementById('prx-clinic-name');
+  const prxClinicAddress = document.getElementById('prx-clinic-address');
+  const prxClinicContact = document.getElementById('prx-clinic-contact');
+  
+  if (profileName) profileName.textContent = settings.doctorName;
+  if (profileRole) profileRole.textContent = settings.doctorRole;
+  if (brandName) brandName.textContent = settings.clinicName;
+  
+  if (avatarInitials) {
+    const initials = settings.doctorName.split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+    avatarInitials.textContent = initials || 'AC';
+  }
+  if (brandLogo) {
+    brandLogo.textContent = settings.clinicName[0].toUpperCase();
+  }
+  
+  if (prxClinicName) prxClinicName.textContent = settings.clinicName.toUpperCase();
+  if (prxClinicAddress) prxClinicAddress.textContent = settings.clinicAddress;
+  if (prxClinicContact) prxClinicContact.textContent = settings.clinicContact;
+
+  const defaultRxDoctor = document.getElementById('rx-doctor');
+  if (defaultRxDoctor) defaultRxDoctor.value = settings.doctorName;
+}
+
+// Open Settings
+if (elements.userProfileBtn) {
+  elements.userProfileBtn.addEventListener('click', () => {
+    const settings = Database.getSettings();
+    elements.setClinicName.value = settings.clinicName;
+    elements.setDocName.value = settings.doctorName;
+    elements.setDocRole.value = settings.doctorRole;
+    elements.setClinicAddress.value = settings.clinicAddress;
+    elements.setClinicContact.value = settings.clinicContact;
+    
+    const savedSync = localStorage.getItem('auraclinic_sync_code') || '';
+    elements.setSyncCode.value = savedSync;
+    
+    elements.settingsSyncStatus.style.display = 'none';
+    elements.modalSettingsPopup.classList.add('active');
+  });
+}
+
+// Close Settings
+if (elements.btnCloseSettingsModal) {
+  elements.btnCloseSettingsModal.addEventListener('click', () => {
+    elements.modalSettingsPopup.classList.remove('active');
+  });
+}
+
+// Save Settings Form
+if (elements.settingsForm) {
+  elements.settingsForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const settings = {
+      clinicName: elements.setClinicName.value,
+      doctorName: elements.setDocName.value,
+      doctorRole: elements.setDocRole.value,
+      clinicAddress: elements.setClinicAddress.value,
+      clinicContact: elements.setClinicContact.value
+    };
+    
+    Database.saveSettings(settings);
+    applySettings();
+    
+    const code = elements.setSyncCode.value.trim();
+    if (code) {
+      localStorage.setItem('auraclinic_sync_code', code);
+    }
+    
+    auditLog("Updated clinic profile customization details.");
+    showSecurityAlert("Clinic profile updated successfully.");
+    elements.modalSettingsPopup.classList.remove('active');
+  });
+}
+
+// Cloud Backup Click
+if (elements.btnCloudBackup) {
+  elements.btnCloudBackup.addEventListener('click', async () => {
+    const code = elements.setSyncCode.value.trim();
+    if (!code) {
+      alert("Please specify a clinic sync passcode first.");
+      return;
+    }
+    
+    elements.settingsSyncStatus.className = "alert alert-warning";
+    elements.settingsSyncStatus.textContent = "Uploading database backup to secure cloud...";
+    elements.settingsSyncStatus.style.display = 'block';
+    
+    try {
+      await Database.backupToCloud(code);
+      localStorage.setItem('auraclinic_sync_code', code);
+      auditLog(`Cloud sync: Uploaded database backup under passcode '${code}'`);
+      elements.settingsSyncStatus.className = "alert alert-success";
+      elements.settingsSyncStatus.style.backgroundColor = "var(--success-bg)";
+      elements.settingsSyncStatus.style.color = "var(--success-color)";
+      elements.settingsSyncStatus.textContent = "Backup uploaded successfully! You can now sync other devices.";
+      showSecurityAlert("Cloud sync backup completed.");
+    } catch (err) {
+      auditLog(`Cloud sync FAIL: ${err.message}`);
+      elements.settingsSyncStatus.className = "alert alert-danger";
+      elements.settingsSyncStatus.style.backgroundColor = "var(--danger-bg)";
+      elements.settingsSyncStatus.style.color = "var(--danger-color)";
+      elements.settingsSyncStatus.textContent = `Upload failed: ${err.message}`;
+    }
+  });
+}
+
+// Cloud Restore Click
+if (elements.btnCloudRestore) {
+  elements.btnCloudRestore.addEventListener('click', async () => {
+    const code = elements.setSyncCode.value.trim();
+    if (!code) {
+      alert("Please specify a clinic sync passcode first.");
+      return;
+    }
+    
+    elements.settingsSyncStatus.className = "alert alert-warning";
+    elements.settingsSyncStatus.textContent = "Downloading database from secure cloud...";
+    elements.settingsSyncStatus.style.display = 'block';
+    
+    try {
+      await Database.restoreFromCloud(code);
+      localStorage.setItem('auraclinic_sync_code', code);
+      
+      // Refresh views and apply settings
+      applySettings();
+      refreshViewData('dashboard');
+      
+      auditLog(`Cloud sync: Restored database using passcode '${code}'`);
+      elements.settingsSyncStatus.className = "alert alert-success";
+      elements.settingsSyncStatus.style.backgroundColor = "var(--success-bg)";
+      elements.settingsSyncStatus.style.color = "var(--success-color)";
+      elements.settingsSyncStatus.textContent = "Database restored successfully! Local data synchronized.";
+      showSecurityAlert("Cloud sync restore completed.");
+    } catch (err) {
+      auditLog(`Cloud sync FAIL: ${err.message}`);
+      elements.settingsSyncStatus.className = "alert alert-danger";
+      elements.settingsSyncStatus.style.backgroundColor = "var(--danger-bg)";
+      elements.settingsSyncStatus.style.color = "var(--danger-color)";
+      elements.settingsSyncStatus.textContent = `Restore failed: ${err.message}`;
+    }
+  });
+}
+
+/* =========================================
    INITIALIZATION TRIGGER
    ========================================= */
+applySettings();
 populatePatientDropdowns();
 initBillingFormCPT();
 initPrescriptionForm();
