@@ -3,13 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AuraClinic - Enterprise Medical Office Management SaaS</title>
-  <meta name="description" content="AuraClinic is a high-availability, HIPAA-compliant SaaS platform for medical practices, scheduling, EHR records, and billing.">
+  <title>AuraClinic - Medical Office Management (Demo)</title>
+  <meta name="description" content="AuraClinic is a demonstration medical office app for scheduling, EHR records, and billing. Data is stored locally and encrypted with a password. It is not a certified medical system.">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
+  <!-- LOCK SCREEN: the database is encrypted; nothing is shown until unlocked -->
+  <div id="lock-screen" style="display:none; position:fixed; inset:0; z-index:1000; background:var(--bg-secondary); align-items:center; justify-content:center; padding:24px;">
+    <div class="card" style="max-width:440px; width:100%; padding:32px;">
+      <h1 id="lock-title" style="font-size:1.5rem; margin-bottom:8px;">Welcome back to AuraClinic</h1>
+      <p id="lock-hint" class="text-muted" style="font-size:0.875rem; margin-bottom:24px;">Enter your password to unlock the clinic database.</p>
+      <form id="form-setup" style="display:none;">
+        <div class="form-group">
+          <label for="setup-password">Create a password</label>
+          <input type="password" id="setup-password" class="form-control" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="form-group">
+          <label for="setup-password-confirm">Confirm the password</label>
+          <input type="password" id="setup-password-confirm" class="form-control" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div id="setup-error" class="alert alert-danger" style="display:none; margin-bottom:12px; font-size:0.8125rem;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create password and open AuraClinic</button>
+      </form>
+      <form id="form-unlock" style="display:none;">
+        <div class="form-group">
+          <label for="unlock-password">Password</label>
+          <input type="password" id="unlock-password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <div id="unlock-error" class="alert alert-danger" style="display:none; margin-bottom:12px; font-size:0.8125rem;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Unlock</button>
+      </form>
+      <p class="text-muted" style="font-size:0.75rem; margin-top:16px;">Demo data is fictional. The database is encrypted in this browser with your password; there is no cloud copy and no account recovery.</p>
+    </div>
+  </div>
   <div class="app-container">
     
     <!-- Sidebar -->
@@ -59,7 +87,7 @@
       </nav>
       
       <div class="sidebar-footer">
-        <div class="user-profile" id="user-profile-btn" style="cursor: pointer;" title="Customize Profile & Cloud Sync">
+        <div class="user-profile" id="user-profile-btn" style="cursor: pointer;" title="Customize Profile & Backup">
           <div class="avatar" id="avatar-initials">EC</div>
           <div class="user-info">
             <span class="user-name" id="profile-user-name">Dr. E. Carter</span>
@@ -89,10 +117,10 @@
         </div>
       </header>
       
-      <!-- AUDIT WARNING LOG (HIPAA COMPLIANT DESIGN) -->
+      <!-- STATUS BANNER -->
       <div id="security-alert-bar" class="alert alert-warning" style="display:none;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-        <span id="security-alert-msg">Encryption trace enabled.</span>
+        <span id="security-alert-msg">Notice.</span>
       </div>
 
       <!-- VIEW PANELS -->
@@ -119,14 +147,14 @@
             <div class="metric-icon green">💰</div>
             <div class="metric-details">
               <span class="metric-value" id="val-monthly-rev">$0.00</span>
-              <span class="metric-label">Monthly Gross Revenue</span>
+              <span class="metric-label">Collected This Month</span>
             </div>
           </div>
           <div class="card metric-card card-hover">
             <div class="metric-icon orange">⚠️</div>
             <div class="metric-details">
               <span class="metric-value" id="val-pending-billing">$0.00</span>
-              <span class="metric-label">Pending Insurance Portion</span>
+              <span class="metric-label">Pending Co-Pays</span>
             </div>
           </div>
         </div>
@@ -137,11 +165,11 @@
           <div class="card">
             <div class="section-header">
               <h3>Monthly Patient Traffic Trend</h3>
-              <span class="text-muted" style="font-size:0.75rem;">Interactive Live Data</span>
+              <span class="text-muted" style="font-size:0.75rem;">Illustrative chart (not live data)</span>
             </div>
             <!-- Custom Dynamic SVG Chart (No dependencies, rendering beautiful gradient curves) -->
             <div style="height: 220px; position: relative; margin-top: var(--spacing-md);">
-              <svg id="dashboard-svg-chart" width="100%" height="100%" viewBox="0 0 600 200" preserveAspectRatio="none">
+              <svg id="dashboard-svg-chart" width="100%" height="100%" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.3"/>
@@ -175,8 +203,8 @@
           <!-- Recent Activity Log Card -->
           <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
             <div class="section-header">
-              <h3>System Audits</h3>
-              <span class="badge badge-info">HIPAA Audit</span>
+              <h3>Activity Log</h3>
+              <span class="badge badge-info">This Session</span>
             </div>
             <div id="system-audit-log" style="font-size:0.8125rem; font-family:monospace; line-height:1.6; max-height:180px; overflow-y:auto; padding:10px; background:var(--bg-tertiary); border-radius:var(--radius-sm); border:1px solid var(--border-color);">
               <!-- Added dynamically -->
@@ -194,11 +222,11 @@
             <table class="table" id="table-dashboard-appts">
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th>Patient Name</th>
-                  <th>Assigned Practitioner</th>
-                  <th>Reason / Complaint</th>
-                  <th>Status</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Patient Name</th>
+                  <th scope="col">Assigned Practitioner</th>
+                  <th scope="col">Reason / Complaint</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,6 +279,7 @@
                 <label for="appt-reason">Reason for Visit</label>
                 <input type="text" id="appt-reason" class="form-control" placeholder="e.g. Annual physical, hypertension follow-up" required>
               </div>
+              <div id="form-appt-error" class="alert alert-danger" style="display:none; margin-bottom:12px; font-size:0.8125rem;"></div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Create Appointment Slot</button>
             </form>
           </div>
@@ -267,12 +296,12 @@
               <table class="table" id="table-scheduler-calendar">
                 <thead>
                   <tr>
-                    <th>Date / Time</th>
-                    <th>Patient File</th>
-                    <th>Practitioner</th>
-                    <th>Duration</th>
-                    <th>Reason</th>
-                    <th>Actions</th>
+                    <th scope="col">Date / Time</th>
+                    <th scope="col">Patient File</th>
+                    <th scope="col">Practitioner</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -351,12 +380,12 @@
               <table class="table" id="table-ehr-patients">
                 <thead>
                   <tr>
-                    <th>Patient Code</th>
-                    <th>Name</th>
-                    <th>Age / Gender</th>
-                    <th>Allergy Contraindications</th>
-                    <th>Blood Type</th>
-                    <th>Record History</th>
+                    <th scope="col">Patient Code</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Age / Gender</th>
+                    <th scope="col">Allergy Contraindications</th>
+                    <th scope="col">Blood Type</th>
+                    <th scope="col">Record History</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -409,6 +438,7 @@
                 </div>
               </div>
 
+              <div id="form-invoice-error" class="alert alert-danger" style="display:none; margin-bottom:12px; font-size:0.8125rem;"></div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Create Invoice Statement</button>
             </form>
           </div>
@@ -429,14 +459,14 @@
               <table class="table" id="table-billing-ledger">
                 <thead>
                   <tr>
-                    <th>Invoice ID</th>
-                    <th>Patient File</th>
-                    <th>Date Issued</th>
-                    <th>Total Charge</th>
-                    <th>Insurance Coverage</th>
-                    <th>Patient Co-Pay</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th scope="col">Invoice ID</th>
+                    <th scope="col">Patient File</th>
+                    <th scope="col">Date Issued</th>
+                    <th scope="col">Total Charge</th>
+                    <th scope="col">Insurance Coverage</th>
+                    <th scope="col">Patient Co-Pay</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -484,7 +514,26 @@
                 </div>
               </div>
 
-              <!-- Clinical Dosage Calculation Live Preview Card -->
+              <!-- Allergy override (shown only when a conflict blocks the prescription) -->
+              <div id="rx-override-box" class="alert alert-warning" style="display:none; margin-top:var(--spacing-sm);">
+                <strong style="display:block;">Allergy override — prescriber confirmation required</strong>
+                <p style="font-size:0.8125rem; margin:6px 0;">This prescription is blocked by an allergy conflict. It can only be issued if the prescriber confirms the override and records who authorized it and why. The override is saved with the prescription.</p>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.8125rem; cursor:pointer;">
+                  <input type="checkbox" id="rx-override-check">
+                  <span>I confirm this override as the prescriber.</span>
+                </label>
+                <div class="form-group" style="margin-top:8px;">
+                  <label for="rx-override-by">Prescriber name</label>
+                  <input type="text" id="rx-override-by" class="form-control" placeholder="e.g. Dr. Evelyn Carter">
+                </div>
+                <div class="form-group">
+                  <label for="rx-override-reason">Reason for the override</label>
+                  <input type="text" id="rx-override-reason" class="form-control" placeholder="e.g. No alternative available; patient monitored.">
+                </div>
+              </div>
+
+              <!-- Prescription warnings (dose caps, contraindications) -->
+              <div id="rx-warnings" class="alert alert-warning" style="display:none; margin-top:var(--spacing-sm); font-size:0.8125rem;"></div>
               <div class="card-glass" style="padding:10px; border-radius:var(--radius-sm); margin-bottom:var(--spacing-md); border:1px solid var(--border-color); display:none;" id="rx-dosage-calc-card">
                 <strong style="font-size:0.8125rem; display:block; color:var(--secondary);">⚕️ Dosage Calculation Guidance:</strong>
                 <div style="font-size:0.875rem; margin-top:4px;">
@@ -511,7 +560,7 @@
                 <textarea id="rx-notes" class="form-control" rows="2" placeholder="e.g. Take with water. Avoid milk products."></textarea>
               </div>
 
-              <button type="submit" class="btn btn-success" style="width:100%;">Audit & Issue Prescription</button>
+              <button type="submit" class="btn btn-success" style="width:100%;">Issue Prescription</button>
             </form>
           </div>
 
@@ -525,11 +574,11 @@
                 <table class="table" id="table-rx-archive">
                   <thead>
                     <tr>
-                      <th>RX Date</th>
-                      <th>Patient</th>
-                      <th>Medication</th>
-                      <th>Dosage</th>
-                      <th>Print Action</th>
+                      <th scope="col">RX Date</th>
+                      <th scope="col">Patient</th>
+                      <th scope="col">Medication</th>
+                      <th scope="col">Dosage</th>
+                      <th scope="col">Print Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -575,7 +624,7 @@
                   <strong>Special Instructions:</strong> <span id="prx-instructions">-</span>
                 </div>
                 <div style="margin-top:32px; display:flex; justify-content:space-between; align-items:flex-end; font-size:0.875rem;">
-                  <span style="font-size:0.75rem; color:#94a3b8;">Digitally Signed & Synced to EHR</span>
+                  <span style="font-size:0.75rem; color:#64748b;">Recorded in the clinic database</span>
                   <div style="border-top:1px solid #0f172a; width:200px; text-align:center; padding-top:4px;">
                     Authorized Signature
                   </div>
@@ -625,12 +674,12 @@
               <table class="table" id="table-doctors-roster">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Specialty</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Actions</th>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Specialty</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -646,10 +695,10 @@
   </div>
 
   <!-- POPUP DIALOG: NEW CLINICAL APPOINTMENT SCHEDULER (QUICK ACTION MODAL) -->
-  <div class="modal-overlay" id="modal-scheduler-popup">
+  <div class="modal-overlay" id="modal-scheduler-popup" role="dialog" aria-modal="true" aria-labelledby="modal-scheduler-title">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Schedule New Appointment Slot</h3>
+        <h3 id="modal-scheduler-title">Schedule New Appointment Slot</h3>
         <button class="btn-icon" id="btn-close-modal" aria-label="Close Modal">&times;</button>
       </div>
       <div class="modal-body">
@@ -697,7 +746,7 @@
   </div>
 
   <!-- PATIENT HISTORY MODAL (DETAIL LEDGER) -->
-  <div class="modal-overlay" id="modal-patient-history">
+  <div class="modal-overlay" id="modal-patient-history" role="dialog" aria-modal="true" aria-labelledby="hist-modal-title">
     <div class="modal-content" style="max-width: 600px;">
       <div class="modal-header">
         <h3 id="hist-modal-title">Patient EHR Timeline</h3>
@@ -745,11 +794,11 @@
     </div>
   </div>
 
-  <!-- CLINIC PROFILE & CLOUD SYNC MODAL -->
-  <div class="modal-overlay" id="modal-settings-popup">
+  <!-- CLINIC PROFILE & LOCAL BACKUP MODAL -->
+  <div class="modal-overlay" id="modal-settings-popup" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Customize Clinic & Cloud Sync</h3>
+        <h3 id="modal-settings-title">Customize Clinic & Local Backup</h3>
         <button class="btn-icon" id="btn-close-settings-modal" aria-label="Close Settings Modal">&times;</button>
       </div>
       <div class="modal-body">
@@ -778,65 +827,25 @@
             <input type="text" id="set-clinic-contact" class="form-control" value="Tel: (555) 0199 | Fax: (555) 0198" required>
           </div>
 
-          <h4 style="margin-top: 24px; margin-bottom: 8px; color: var(--secondary);">☁️ Cloud Sync System</h4>
-          
-          <div class="form-group">
-            <label for="set-sync-provider">Sync Service Provider</label>
-            <select id="set-sync-provider" class="form-control">
-              <option value="demo" selected>Demo Cloud (npoint.io)</option>
-              <option value="firebase">Enterprise Cloud (Firebase Firestore)</option>
-            </select>
-          </div>
-
-          <!-- DEMO SYNC OPTIONS -->
-          <div id="sync-demo-fields">
-            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
-              Fast demo synchronization. Generate a code to sync instantly across browsers.
-            </p>
-            <div class="form-group">
-              <label for="set-sync-code">Clinic Sync Bin ID</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="set-sync-code" class="form-control" placeholder="e.g. 9a8b7c6d5e">
-                <button type="button" class="btn btn-secondary" id="btn-generate-sync-code" style="white-space:nowrap; padding: 0 12px;">Get Code</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- FIREBASE SYNC OPTIONS -->
-          <div id="sync-firebase-fields" style="display:none;">
-            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
-              HIPAA-compliant hosting. Enter your Firebase project credentials to sync to your private secure database.
-            </p>
-            <div class="form-group">
-              <label for="set-fb-project-id">Firebase Project ID</label>
-              <input type="text" id="set-fb-project-id" class="form-control" placeholder="e.g. auraclinic-123">
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="set-fb-api-key">API Key</label>
-                <input type="text" id="set-fb-api-key" class="form-control" placeholder="AIzaSy...">
-              </div>
-              <div class="form-group">
-                <label for="set-fb-app-id">App ID</label>
-                <input type="text" id="set-fb-app-id" class="form-control" placeholder="1:123:web:abc">
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="set-fb-doc-key">Secure Clinic Passcode</label>
-              <input type="text" id="set-fb-doc-key" class="form-control" placeholder="e.g. clinic-vault-secret">
-            </div>
-          </div>
-
+          <h4 style="margin-top: 24px; margin-bottom: 8px; color: var(--secondary);">💾 Local Backup</h4>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
+            There is no cloud sync. The database lives only in this browser, encrypted with your password. Download an encrypted backup file to keep a copy, or import a backup file to restore it (the backup password is required).
+          </p>
           <div class="form-row" style="margin-top: 12px;">
-            <button type="button" class="btn btn-secondary" id="btn-cloud-restore" style="flex:1;">
-              📥 Restore from Cloud
+            <button type="button" class="btn btn-secondary" id="btn-import-backup" style="flex:1;">
+              📥 Import Backup File
             </button>
-            <button type="button" class="btn btn-success" id="btn-cloud-backup" style="flex:1;">
-              📤 Backup to Cloud
+            <button type="button" class="btn btn-success" id="btn-export-backup" style="flex:1;">
+              📤 Download Encrypted Backup
             </button>
           </div>
-          <div id="settings-sync-status" class="alert alert-warning" style="display:none; margin-top:12px; font-size: 0.75rem; padding: 6px 10px;"></div>
-          
+          <input type="file" id="file-import-backup" accept=".aura,.json,application/json" hidden>
+          <div class="form-group" style="margin-top:12px;">
+            <label for="import-password">Backup password (required to import)</label>
+            <input type="password" id="import-password" class="form-control" autocomplete="off" placeholder="Password of the backup file">
+          </div>
+          <div id="settings-backup-status" class="alert alert-warning" style="display:none; margin-top:12px; font-size: 0.75rem; padding: 6px 10px;"></div>
+
           <button type="submit" class="btn btn-primary" style="width:100%; margin-top:24px;">Save Settings</button>
         </form>
       </div>
