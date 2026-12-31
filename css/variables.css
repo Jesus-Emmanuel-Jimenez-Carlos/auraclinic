@@ -1,18 +1,22 @@
 /* AuraClinic Design Tokens */
 
 :root {
-  /* Fonts */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  
+  /* Fonts: system fonts only (no external font downloads) */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+
   /* Shared Color Tokens (Status Colors) */
-  --success-color: #10b981;
+  --success-color: #047857;
   --success-bg: rgba(16, 185, 129, 0.1);
-  --warning-color: #f59e0b;
+  --success-text: #047857;
+  --warning-color: #b45309;
   --warning-bg: rgba(245, 158, 11, 0.1);
-  --danger-color: #ef4444;
+  --warning-text: #92400e;
+  --danger-color: #b91c1c;
   --danger-bg: rgba(239, 68, 68, 0.1);
-  --info-color: #3b82f6;
+  --danger-text: #b91c1c;
+  --info-color: #1d4ed8;
   --info-bg: rgba(59, 130, 246, 0.1);
+  --info-text: #1d4ed8;
 
   /* Border Radius */
   --radius-xs: 4px;
@@ -47,12 +51,12 @@
   --bg-tertiary: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #64748b;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
-  --secondary: #0d9488;
-  --secondary-hover: #0f766e;
+  --secondary: #0f766e;
+  --secondary-hover: #115e59;
   --secondary-light: #f0fdfa;
   --border-color: #e2e8f0;
   --input-bg: #ffffff;
@@ -72,7 +76,11 @@
   --bg-tertiary: #1f2937;
   --text-primary: #f9fafb;
   --text-secondary: #d1d5db;
-  --text-muted: #6b7280;
+  --text-muted: #9ca3af;
+  --success-text: #34d399;
+  --warning-text: #fbbf24;
+  --danger-text: #f87171;
+  --info-text: #60a5fa;
   --primary: #3b82f6;
   --primary-hover: #60a5fa;
   --primary-light: rgba(59, 130, 246, 0.15);
