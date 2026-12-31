@@ -86,8 +86,8 @@
       <div class="text-muted" style="font-size:0.8125rem;">Tests Asserted</div>
     </div>
     <div class="metric-gauge">
-      <div class="metric-percent" id="lbl-coverage">100%</div>
-      <div class="text-muted" style="font-size:0.8125rem;">Clinical Code Coverage</div>
+      <div class="metric-percent" style="font-size:1rem; line-height:2;" id="lbl-coverage">auraclinic_db_test</div>
+      <div class="text-muted" style="font-size:0.8125rem;">Isolated Test Database</div>
     </div>
   </div>
 
@@ -126,18 +126,25 @@
 
         const row = document.createElement('div');
         row.className = `test-result-row ${step.success ? 'success' : 'failed'}`;
-        
-        row.innerHTML = `
-          <div>
-            <strong>${step.name}</strong>
-            ${step.success ? '' : `<div style="color:var(--danger-color); font-size:0.75rem; margin-top:4px;">${step.error}</div>`}
-          </div>
-          <div>
-            <span class="badge ${step.success ? 'badge-success' : 'badge-danger'}">
-              ${step.success ? 'Passed' : 'Failed'}
-            </span>
-          </div>
-        `;
+
+        const textCol = document.createElement('div');
+        textCol.appendChild(Object.assign(document.createElement('strong'), { textContent: step.name }));
+        if (!step.success) {
+          const err = document.createElement('div');
+          err.style.color = 'var(--danger-color)';
+          err.style.fontSize = '0.75rem';
+          err.style.marginTop = '4px';
+          err.textContent = step.error;
+          textCol.appendChild(err);
+        }
+        row.appendChild(textCol);
+
+        const badgeCol = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = `badge ${step.success ? 'badge-success' : 'badge-danger'}`;
+        badge.textContent = step.success ? 'Passed' : 'Failed';
+        badgeCol.appendChild(badge);
+        row.appendChild(badgeCol);
         container.appendChild(row);
       });
 
@@ -148,18 +155,13 @@
       lblPass.textContent = `${rate}%`;
       lblPass.style.color = rate === 100 ? 'var(--success-color)' : 'var(--danger-color)';
       lblTotal.textContent = `${reporter.passedCount} / ${total}`;
-      
-      const metrics = reporter.coverageMetric();
-      lblCoverage.textContent = `${metrics.clinicalFormulas}%`;
 
       runBtn.disabled = false;
       runBtn.textContent = 'Execute Test Suite';
     });
 
-    // Auto-run on load
-    window.addEventListener('load', () => {
-      runBtn.click();
-    });
+    // No auto-run: the suite touches localStorage (isolated test key) and
+    // must only run when the user asks for it.
   </script>
 </body>
 </html>
